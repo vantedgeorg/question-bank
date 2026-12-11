@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{% endblock %} · Vantedge</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  :root{--bank-background:
+      radial-gradient(ellipse at 14% 83%,#828898 0%,#4d5868 25%,transparent 53%),
+      radial-gradient(ellipse at 103% 80%,#707e90 0%,transparent 25%),
+      radial-gradient(ellipse at 89% -15%,#344654 0%,transparent 53%),
+      #101115;}
+  body.bank-shell{
+    min-height:100svh;margin:0;color:#f4f2ec;font:14px/1.5 "Inter Tight",system-ui,sans-serif;
+    background:var(--bank-background);background-attachment:fixed;
+  }
+  a{color:inherit}
+  header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;padding:28px max(4vw,20px)}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:19px "Times New Roman",serif;letter-spacing:.11em}
+  .brand img{filter:grayscale(1) invert(1);border-radius:4px}
+  nav,.card{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);backdrop-filter:blur(24px) saturate(135%)}
+  nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;padding:9px 28px;border-radius:24px}
+  nav a{text-decoration:none}
+  nav a:hover,nav a[aria-current]{text-decoration:underline;text-underline-offset:4px}
+  .header-login,.btn{display:inline-flex;justify-content:center;align-items:center;border:0;background:#fff;color:#0c0c0e;font:600 14px "Inter Tight",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+  .bank-session{justify-self:end;margin:0}
+  .header-login{justify-self:end;padding:10px 20px;border-radius:16px}
+  main{padding:12px 20px 44px}
+  .auth-wrap{max-width:410px;margin:auto}
+  .card{padding:28px 30px;border-radius:26px;box-shadow:0 18px 42px rgba(0,0,0,.2)}
+  .eyebrow{margin:0 0 4px;font-size:13px;color:#e2e3e7}
+  h1{margin:0 0 16px;font-size:32px;line-height:1.15;letter-spacing:-.04em;font-weight:500}
+  .field{display:grid;gap:8px;margin:0 0 12px}
+  label,.small{color:#e2e3e7;font-size:13px}
+  input:not([type=checkbox]){width:100%;min-height:43px;padding:10px 13px;border:1px solid rgba(255,255,255,.24);border-radius:11px;background:rgba(255,255,255,.09);color:inherit;font:inherit}
+  input::placeholder{color:#b7bbc3}
+  .btn{width:100%;min-height:44px;border-radius:999px;margin-top:3px}
+  .small{margin:10px 0 0}
+  .bank-notice{margin:0 auto 12px;width:min(90%,1180px);color:#e2e3e7}
+  .err{color:#ffc3bc}
+  :focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .stage{position:fixed;inset:0;z-index:-1}
+  sula-shader{position:absolute;inset:0}
+  .mute,.small .mute{color:#b7bbc3}
+  .check{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px}.check input{margin-top:3px;accent-color:#fff}
+  .notice{color:#e2e3e7}
+  .stack{display:grid;gap:12px}
+  .card a{text-underline-offset:3px}
+  @media(max-width:760px){
+    header{grid-template-columns:1fr auto;padding-block:18px}
+    nav{grid-row:2;grid-column:1/-1;padding-inline:14px;gap:6px 16px}
+  }
+  @media(max-width:400px){.card{padding:22px}}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body class="bank-shell">
+{% set site = config.SITE_URL %}
+<div class="stage"><sula-shader></sula-shader></div>
+<header>
+  <a class="brand" href="{{ site }}/"><img src="{{ site }}/static/v2/logo-mark.png" alt="" width="22" height="22">VANTEDGE</a>
+  <nav aria-label="Main">
+    <a href="{{ site }}/defendme">DefendMe</a>
+    <a href="{{ url_for('auth.login', next=url_for('portal.questions')) }}">Question bank</a>
+    <a href="{{ site }}/#employers">Employers</a>
+    <a href="{{ site }}/#students">Students</a>
+    <a href="{{ site }}/#faq">FAQ</a>
+    {% if current_user.is_authenticated and current_user.is_admin %}<a href="{{ url_for('admin.index') }}">Admin view</a>{% endif %}
+  </nav>
+  {% if current_user.is_authenticated %}
+  <form class="bank-session" method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="header-login" type="submit">Log out</button>
+  </form>
+  {% else %}
+  <a class="header-login" href="{{ url_for('auth.login', next=url_for('portal.questions')) }}">Log in</a>
+  {% endif %}
+</header>
+{% for message in get_flashed_messages() %}<p class="bank-notice" role="status">{{ message }}</p>{% endfor %}
+{% block rail_extra %}{% endblock %}
+<main id="main">{% block main %}{% endblock %}</main>
+{% block scripts %}{% endblock %}
+<script src="{{ site }}/static/sula.js" defer></script>
+</body>
+</html>

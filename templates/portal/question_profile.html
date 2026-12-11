@@ -1,0 +1,52 @@
+{% extends "auth/bank_login_base.html" %}
+{% block title %}Set up your Question Bank profile{% endblock %}
+{% block head %}
+<style>
+.bank-profile{max-width:460px}
+.bank-profile h1{margin-bottom:24px}
+.bank-profile .field{margin-bottom:16px}
+.bank-profile select{width:100%;min-height:43px;padding:10px 13px;border:1px solid #ffffff3d;border-radius:11px;background:#ffffff17;color:inherit;font:inherit}
+.bank-profile option{background:#26313d}
+.bank-profile fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
+.bank-profile legend{padding:0;margin-bottom:9px;color:#e2e3e7}
+.role-options{display:flex;flex-wrap:wrap;gap:8px}
+.role-option{position:relative;cursor:pointer}
+.role-option input{position:absolute;opacity:0;width:1px;height:1px}
+.role-option span{display:inline-block;border-radius:999px;border:1px solid #ffffff40;background:#ffffff12;padding:8px 13px}
+.role-option input:checked + span{background:#fff;color:#111}
+.role-option input:focus-visible + span{outline:2px solid #fff;outline-offset:3px}
+.bank-skip{display:block;text-align:center;margin-top:14px}
+</style>
+{% endblock %}
+{% block main %}
+<div class="auth-wrap bank-profile">
+  <form class="card form" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p class="eyebrow">Step 2 of 2</p>
+    <h1>So we can tailor your questions</h1>
+    <div class="field">
+      <label for="university">University</label>
+      <input id="university" name="university" maxlength="200" value="{{ profile.university or '' }}" autocomplete="organization">
+    </div>
+    <div class="field">
+      <label for="graduation">Graduation year</label>
+      <select id="graduation" name="graduation_year">
+        <option value="">Choose a year</option>
+        {% for year in years %}
+        <option value="{{ year }}"{% if profile.graduation_year == year %} selected{% endif %}>{{ year }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <fieldset>
+      <legend>What are you recruiting for? Pick any.</legend>
+      <div class="role-options">
+        {% for label, role in role_options.items() %}
+        <label class="role-option"><input type="checkbox" name="interests" value="{{ label }}"><span>{{ label }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <button class="btn" type="submit">Open the question bank</button>
+    <a class="bank-skip" href="{{ url_for('portal.questions') }}">Skip for now</a>
+  </form>
+</div>
+{% endblock %}
