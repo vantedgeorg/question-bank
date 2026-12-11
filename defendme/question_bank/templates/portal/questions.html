@@ -1,0 +1,67 @@
+{% extends "auth/bank_login_base.html" %}{% block title %}Question bank{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='dm.css') }}">
+<style>
+body.bank-shell.qbpage{background:var(--bank-background);background-attachment:fixed}
+body.bank-shell.qbpage::before{content:none}
+.bank-shell main{width:min(100%,1220px);margin-inline:auto;padding:12px 20px 60px}
+.bank-shell .sheet{background:#202631;color:#f4f2ec}
+.bank-overview{padding:8px 0 30px;color:#f4f2ec;font:400 16px/1.5 "Inter Tight",system-ui,sans-serif}
+.bank-overview p,.bank-section span{color:#d2d4d8}
+.bank-overview h1{max-width:710px;font-size:clamp(37px,4.2vw,60px);margin:10px 0 16px;font-weight:500}
+.bank-lead{max-width:650px;font-size:clamp(16px,2vw,20px);margin:0 0 32px}
+.bank-kicker{margin:0;font-size:14px}
+.bank-overview h2{font-size:24px;font-weight:600;letter-spacing:-.035em;margin:0 0 14px}
+.bank-glass{border:1px solid #ffffff28;background:#ffffff13;border-radius:20px;backdrop-filter:blur(15px)}
+.bank-access,.bank-technicals{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;padding:22px 24px}
+.bank-access{margin-bottom:36px;border-color:#ffffff42;background:linear-gradient(120deg,#ffffff21,#ffffff14)}
+.bank-access>div,.bank-access form{flex:1 1 300px;min-width:0}
+.bank-access p,.bank-access h2{margin:0 0 5px}
+.bank-access label{display:block;margin-bottom:8px}
+.bank-code{display:flex;align-items:center;border:1px solid #ffffff33;border-radius:999px;padding:5px;background:#ffffff0e}
+.bank-code input{min-width:0;flex:1;border:0;background:transparent;padding-inline:14px}
+.bank-cta{border:0;border-radius:999px;color:#111;background:white;padding:12px 22px;font:600 15px "Inter Tight",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.bank-section{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:36px 0 14px}
+.bank-section h2{margin:0}
+.bank-section span{font-size:14px}
+.bank-modes,.bank-tiles{display:grid;gap:12px}
+.bank-modes{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.bank-tiles{grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}
+.bank-tile{color:inherit;display:flex;flex-direction:column;gap:10px;min-height:104px;padding:20px;text-align:left;font:inherit;cursor:pointer;text-decoration:none}
+.bank-tile strong{display:flex;align-items:start;justify-content:space-between;gap:8px;font-size:17px}
+.bank-tile strong svg{width:16px;height:16px;flex:none}
+.bank-tile span{font-size:14px;color:#d2d4d8}
+.bank-tile:hover,.bank-topics button:hover{background:#ffffff26}
+.bank-locked{background:#ffffff08;color:#d5d7db}
+.bank-topics{display:flex;flex-wrap:wrap;gap:8px}
+.bank-topics button{border:1px solid #ffffff33;border-radius:999px;padding:7px 14px;background:#ffffff12;color:inherit;font:inherit;cursor:pointer}
+.bank-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* the Question bank's own pop-up and toast, from the prototype */
+.modal{position:fixed;inset:0;background:rgba(15,13,11,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}.sheet{background:var(--paper);color:var(--ink);border-radius:16px;max-width:620px;width:100%;max-height:86vh;overflow:auto;padding:24px;display:grid;gap:14px}
+.qtoast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--graphite);color:var(--cream);padding:12px 18px;border-radius:10px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.qtoast.show{opacity:1}
+</style>{% endblock %}
+{% block main %}
+<template id="bank-overview">{% include 'portal/_bank_overview.html' %}</template>
+<div id="view"></div>
+<noscript><p>The question bank needs JavaScript turned on.</p></noscript>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="qtoast" id="qtoast" role="status"></div>{% endblock %}
+{% block scripts %}
+<script>window.DM_URLS={defend:{{ url_for('portal.defend_new')|tojson }},help:{{ url_for('portal.help')|tojson }},home:{{ url_for('portal.dashboard')|tojson }},
+ history:{{ url_for('portal.defences')|tojson }},cases:{{ url_for('portal.cases')|tojson }},resources:{{ url_for('portal.resources')|tojson }},signup:{{ url_for('auth.signup')|tojson }}};</script>
+<script src="{{ url_for('static', filename='dm.js') }}"></script>
+<script src="{{ url_for('portal.questions_script') }}"></script>
+<script>/* Time on the question bank, for the admin page: counts seconds while this tab is visible and the visitor has
+   clicked, typed, scrolled or moved the mouse in the last 2 minutes; reports every 30 s and when the tab is hidden. */
+(function(){var url={{ url_for('portal.questions_ping')|tojson }},tok=(document.querySelector('meta[name=csrf-token]')||{}).content||'',
+ secs=0,lastInput=Date.now(),IDLE=120000;
+ ['click','keydown','scroll','mousemove','touchstart'].forEach(function(e){addEventListener(e,function(){lastInput=Date.now()},{passive:true})});
+ setInterval(function(){if(document.visibilityState==='visible'&&Date.now()-lastInput<IDLE)secs++},1000);
+ function send(){if(secs<1)return;var b=new URLSearchParams({s:String(secs)});secs=0;
+  try{fetch(url,{method:'POST',body:b,keepalive:true,credentials:'same-origin',headers:{'X-CSRFToken':tok}}).catch(function(){})}catch(e){}}
+ setInterval(send,30000);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')send()});
+ addEventListener('pagehide',send);})();</script>
+{% endblock %}
