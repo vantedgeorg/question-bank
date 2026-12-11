@@ -5,9 +5,9 @@ from flask import Blueprint, Flask
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
 
-from defendme.config import Config
-from defendme.models import User, db
-from defendme.question_bank.routes import register_routes
+from question_bank.config import Config
+from question_bank.models import User, db
+from question_bank.routes import register_routes
 
 
 def create_app(config_overrides=None):
@@ -25,7 +25,7 @@ def create_app(config_overrides=None):
         user = db.session.get(User, user_id)
         return user if user and not user.deleted_at else None
 
-    portal = Blueprint("portal", __name__, template_folder="defendme/question_bank/templates")
+    portal = Blueprint("portal", __name__, template_folder="question_bank/templates")
     register_routes(portal)
     app.register_blueprint(portal, url_prefix="/product")
 

@@ -1,0 +1,77 @@
+<section class="bank-overview">
+  <p class="bank-kicker">Question bank</p>
+  <h1>1,400 questions. Sorted the way banks actually ask them.</h1>
+  <p class="bank-lead">Every card gives you a hint, the model answer, where students usually go wrong, and how to structure your answer.</p>
+  <div class="bank-access bank-glass">
+    {% if full_access %}
+    <div>
+      <p>Your access</p>
+      <h2>Full access · 1,400 questions</h2>
+      <p>Practise across technicals, sectors and product groups.</p>
+    </div>
+    <a class="bank-cta" href="{{ url_for('portal.defend_new') }}">DefendMe</a>
+    {% else %}
+    <div>
+      <p>Your access</p>
+      <h2>Technicals · 200 questions</h2>
+      <p>Enter a society or invite code to unlock the other 1,200 questions.</p>
+    </div>
+    <form method="post" action="{{ url_for('auth.pending') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="bank-code">Society or invite code</label>
+      <div class="bank-code">
+        <input id="bank-code" name="code" maxlength="32" required placeholder="DM-XXXXXX" autocapitalize="characters" spellcheck="false">
+        <button class="bank-cta" type="submit">Unlock</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+
+  <h2>Three ways to practise</h2>
+  <div class="bank-modes">
+    <button type="button" class="bank-glass bank-tile" data-act="qbtopic" data-lib="T" data-v="Accounting" data-m="study">
+      <strong>Flashcards</strong><span>Hint, model answer and common mistakes. Mark “Got it” or “Review later”.</span>
+    </button>
+    <button type="button" class="bank-glass bank-tile" data-act="qbtopic" data-lib="T" data-v="Accounting" data-m="timed">
+      <strong>Timed drill</strong><span>Answer against the clock, the way it feels in the room.</span>
+    </button>
+    <button type="button" class="bank-glass bank-tile" data-act="qbmockopen">
+      <strong>Mock interview</strong><span>Ten questions, then mark yourself against the model answers.</span>
+    </button>
+  </div>
+
+  <div class="bank-section"><h2>Technicals · 200</h2><span>Included with every account</span></div>
+  <div class="bank-technicals bank-glass">
+    <div class="bank-topics">
+      {% for topic in ['Accounting', 'Valuation', 'DCF', 'M&A', 'LBO', 'Debt'] %}
+      <button type="button" data-act="qbtopic" data-lib="T" data-v="{{ topic }}">{{ topic }}</button>
+      {% endfor %}
+    </div>
+    <button class="bank-cta" type="button" data-act="qbtab" data-v="practise">Start practising</button>
+  </div>
+
+  {% for library, title, topics in [
+    ('S', 'Sectors · 700', ['TMT', 'FIG', 'Healthcare', 'Consumer & Retail', 'Industrials', 'Energy & Natural Resources', 'Real Estate']),
+    ('P', 'Product groups · 500', ['M&A', 'ECM', 'DCM', 'Restructuring', 'Capital Advisory'])
+  ] %}
+  <div class="bank-section"><h2>{{ title }}</h2><span>{{ 'Full access' if full_access else 'Invite code required' }}</span></div>
+  <div class="bank-tiles">
+    {% for topic in topics %}
+    {% if full_access %}
+    <button type="button" class="bank-glass bank-tile" data-act="qbtopic" data-lib="{{ library }}" data-v="{{ topic }}">
+      <strong>{{ topic }}</strong><span>100 questions · easy, medium, hard</span>
+    </button>
+    {% else %}
+    <a class="bank-glass bank-tile bank-locked" href="#bank-code">
+      <strong>{{ topic }} <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></strong><span>100 questions · easy, medium, hard</span>
+      <span class="bank-sr">Invite code required</span>
+    </a>
+    {% endif %}
+    {% endfor %}
+  </div>
+  {% endfor %}
+  <p class="bank-topics">
+    <button type="button" data-act="qbtab" data-v="progress">My progress</button>
+    <button type="button" data-act="qbtab" data-v="faq">Question Bank FAQ</button>
+  </p>
+</section>
